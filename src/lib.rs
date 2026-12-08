@@ -1,49 +1,20 @@
+
+
 use std::marker::PhantomData;
 
 use fearless_simd::{Simd, SimdBase};
 
 mod operators;
-mod simd_functions;
+mod traits;
 mod iterators;
 
 #[derive(Debug, Clone, Copy)]
-pub struct MultiVec<const N: usize, S: Simd, V: SimdBase<S>> {
+pub struct MultiVec<const N: usize, S: Simd, V> {
     vectors: [V; N],
-    simd_marker: PhantomData<S>
+    simd_marker: PhantomData<fn() -> S>
 }
 
-impl<const N: usize, S, V> MultiVec<N, S, V> 
-where 
-    S: Simd,
-    V: SimdBase<S>
-{
-    pub fn from_slice(
-        simd: S,
-        slice: &[<V as SimdBase<S>>::Element],
-    ) -> Self
-    {
-        let vectors = std::array::from_fn(|i| {
-            let start = i * <V as SimdBase<S>>::LEN;
-            let end = start + <V as SimdBase<S>>::LEN;
-
-            V::from_slice(simd, &slice[start..end])
-        });
-
-        Self { vectors, simd_marker: PhantomData }
-    }
-
-    pub fn store_slice(
-        &self,
-        slice: &mut [<V as SimdBase<S>>::Element],
-    ) {
-        for (i, vector) in self.vectors.iter().enumerate() {
-            let start = i * <V as SimdBase<S>>::LEN;
-            let end = start + <V as SimdBase<S>>::LEN;
-
-            vector.store_slice(&mut slice[start..end]);
-        }
-    }
-
+impl<const N: usize, S: Simd, V: Copy> MultiVec<N, S, V> {
     pub fn map<U: SimdBase<S>>(
         self,
         f: impl FnMut(V) -> U

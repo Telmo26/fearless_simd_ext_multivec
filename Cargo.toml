@@ -1,8 +1,7 @@
 [package]
-name = "fearless_simd_multivec"
+name = "fearless_simd_ext_multivec"
 version = "0.1.0"
 edition = "2024"
 
 [dependencies]
 fearless_simd = "1.3.0"
-fearless_simd_macros = "0.1.0"
